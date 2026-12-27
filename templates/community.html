@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Green Initiatives | SolarConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        
+<nav class="sidebar-nav">
+
+    <a href="/" class="nav-item">
+        ▦ &nbsp; Overview
+    </a>
+
+    <a href="/energy-audit" class="nav-item">
+        ⚡ &nbsp; Energy Audit
+    </a>
+
+    <a href="/solar-planner" class="nav-item">
+        ☀ &nbsp; Solar Planner
+    </a>
+
+    <a href="/community" class="nav-item active">
+        ♧ &nbsp; Community
+    </a>
+
+    <a href="/savings-tracker" class="nav-item">
+        ▤ &nbsp; Savings Tracker
+    </a>
+
+    <a href="/solar-awareness" class="nav-item">
+        📘 &nbsp; Solar Awareness
+    </a>
+
+    <a href="/ai-assistant" class="nav-item">
+        ✧ &nbsp; AI Assistant
+    </a>
+
+</nav>
+
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <h2>Community Green Initiatives</h2>
+            <div class="profile">VA</div>
+        </header>
+
+        <section class="content-area">
+
+            <h1>Make a Difference Together 🌱</h1>
+
+            <p>
+                Discover community environmental initiatives,
+                participate in green activities and contribute
+                towards a sustainable future.
+            </p>
+
+            <!-- COMMUNITY IMPACT -->
+            <div class="community-stats">
+
+                <div class="result-card">
+                    <h3>Total Participants</h3>
+                    <p id="totalParticipants">120</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>Trees Planted</h3>
+                    <p id="treesPlanted">250</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>Households Reached</h3>
+                    <p id="householdsReached">85</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>E-Waste Collected</h3>
+                    <p id="ewasteCollected">150 kg</p>
+                </div>
+
+            </div>
+
+            <!-- INITIATIVES -->
+            <h2 class="community-heading">Explore Initiatives</h2>
+            <!-- SEARCH AND FILTER -->
+<div class="community-filters">
+
+    <input
+        type="text"
+        id="initiativeSearch"
+        placeholder="Search initiatives..."
+        onkeyup="filterInitiatives()"
+    >
+
+    <select id="categoryFilter" onchange="filterInitiatives()">
+        <option value="all">All Statuses</option>
+    </select>
+
+</div>
+
+            <div id="initiativeList" class="initiative-grid">
+                <p id="initiativeLoading">Loading community initiatives...</p>
+            </div>
+<!-- COMMUNITY INITIATIVE PROGRESS -->
+<h2 class="community-heading">Community Initiative Progress</h2>
+
+<div class="initiative-grid">
+
+    <div class="initiative-card">
+        <h3>Tree Plantation Drive</h3>
+        <p>Target: 100 trees</p>
+        <p>Completed: 65 trees</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width:65%;"></div>
+        </div>
+
+        <p class="progress-text">65% Completed</p>
+    </div>
+
+    <div class="initiative-card">
+        <h3>E-Waste Collection Drive</h3>
+        <p>Target: 200 kg</p>
+        <p>Collected: 120 kg</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width:60%;"></div>
+        </div>
+
+        <p class="progress-text">60% Completed</p>
+    </div>
+
+    <div class="initiative-card">
+        <h3>Solar Awareness Campaign</h3>
+        <p>Target: 100 households</p>
+        <p>Reached: 75 households</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width:75%;"></div>
+        </div>
+
+        <p class="progress-text">75% Completed</p>
+    </div>
+
+</div>
+
+<!-- SOLAR AWARENESS INFORMATION -->
+<div id="solarAwareness" class="awareness-panel" style="display:none;">
+
+    <h2>Understanding Rooftop Solar Energy ☀️</h2>
+
+    <h3>What is Rooftop Solar?</h3>
+    <p>
+        Rooftop solar systems use solar panels installed on building
+        rooftops to convert sunlight into electricity for household use.
+    </p>
+
+    <h3>Benefits of Solar Energy</h3>
+    <ul>
+        <li>Reduces electricity bills.</li>
+        <li>Uses clean and renewable energy.</li>
+        <li>Reduces dependence on conventional electricity.</li>
+        <li>Helps protect the environment.</li>
+    </ul>
+
+    <h3>How Does It Work?</h3>
+    <p>
+        Solar panels capture sunlight and generate DC electricity.
+        An inverter converts it into AC electricity that household
+        appliances can use.
+    </p>
+
+    <h3>Solar Subsidy in India</h3>
+    <p>
+        Under the PM Surya Ghar: Muft Bijli Yojana, eligible
+        residential households can receive government financial
+        assistance for rooftop solar installation.
+    </p>
+
+    <h3>How to Get Started</h3>
+    <ol>
+        <li>Assess your rooftop space.</li>
+        <li>Check your household electricity consumption.</li>
+        <li>Estimate the suitable solar system capacity.</li>
+        <li>Explore available subsidies.</li>
+        <li>Contact an authorised solar vendor.</li>
+    </ol>
+
+</div>
+<!-- TREE PLANTATION AWARENESS -->
+<div id="treeAwareness" class="awareness-panel" style="display:none;">
+
+    <h2>Tree Plantation and Environmental Protection 🌳</h2>
+
+    <h3>Why Are Trees Important?</h3>
+    <p>Trees absorb carbon dioxide, release oxygen, provide shade and support biodiversity.</p>
+
+    <h3>Benefits of Tree Plantation</h3>
+    <ul>
+        <li>Helps reduce air pollution.</li>
+        <li>Supports birds and wildlife.</li>
+        <li>Helps maintain environmental balance.</li>
+        <li>Reduces urban heat.</li>
+    </ul>
+
+    <h3>How Can You Participate?</h3>
+    <ul>
+        <li>Join local plantation activities.</li>
+        <li>Plant native tree species.</li>
+        <li>Water and maintain planted trees.</li>
+        <li>Encourage neighbours to participate.</li>
+    </ul>
+
+</div>
+
+
+<!-- ENERGY CONSERVATION AWARENESS -->
+<div id="energyAwareness" class="awareness-panel" style="display:none;">
+
+    <h2>Save Energy, Save the Environment ⚡</h2>
+
+    <h3>Why Is Energy Conservation Important?</h3>
+    <p>Reducing unnecessary electricity consumption helps lower electricity costs and environmental impact.</p>
+
+    <h3>Simple Energy-Saving Practices</h3>
+    <ul>
+        <li>Switch off lights and fans when not needed.</li>
+        <li>Use LED bulbs.</li>
+        <li>Choose energy-efficient appliances.</li>
+        <li>Use natural lighting whenever possible.</li>
+        <li>Avoid leaving devices on standby.</li>
+    </ul>
+
+    <h3>Take the 7-Day Energy Challenge</h3>
+    <p>Follow energy-saving practices for seven days and observe changes in your household electricity consumption.</p>
+
+</div>
+
+
+<!-- E-WASTE AWARENESS -->
+<div id="ewasteAwareness" class="awareness-panel" style="display:none;">
+
+    <h2>Electronic Waste Management ♻️</h2>
+
+    <h3>What Is E-Waste?</h3>
+    <p>E-waste includes discarded electronic products such as mobile phones, computers, batteries and televisions.</p>
+
+    <h3>Why Is Proper Disposal Important?</h3>
+    <ul>
+        <li>Prevents harmful substances from contaminating the environment.</li>
+        <li>Allows valuable materials to be recovered.</li>
+        <li>Reduces waste sent to landfills.</li>
+        <li>Supports responsible recycling.</li>
+    </ul>
+
+    <h3>How Can You Manage E-Waste?</h3>
+    <ul>
+        <li>Do not mix electronic waste with household garbage.</li>
+        <li>Use authorised e-waste collection centres.</li>
+        <li>Reuse or donate working electronic devices.</li>
+        <li>Follow safe battery disposal practices.</li>
+    </ul>
+
+</div>
+
+            <!-- MY INITIATIVES -->
+            <h2 class="community-heading">My Initiatives</h2>
+
+            <div id="myInitiatives" class="initiative-grid">
+
+                <p>You have not joined any initiatives yet.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+let communityInitiatives = [];
+
+function escapeText(value) {
+    return value == null ? "" : String(value);
+}
+
+function getAwarenessType(initiative) {
+    const text = `${initiative.initiative_name || ""} ${initiative.description || ""}`.toLowerCase();
+    if (text.includes("solar")) return "solar";
+    if (text.includes("tree") || text.includes("plant")) return "tree";
+    if (text.includes("energy") || text.includes("electricity")) return "energy";
+    if (text.includes("e-waste") || text.includes("ewaste") || text.includes("electronic waste")) return "ewaste";
+    return null;
+}
+
+function createInitiativeCard(initiative) {
+    const card = document.createElement("div");
+    card.className = "initiative-card";
+    card.dataset.initiativeId = initiative.initiative_id;
+    card.dataset.status = escapeText(initiative.status || "");
+
+    const category = document.createElement("span");
+    category.className = "initiative-category";
+    category.textContent = "Community Initiative";
+    card.appendChild(category);
+
+    const heading = document.createElement("h3");
+    heading.textContent = escapeText(initiative.initiative_name) || "Community Initiative";
+    card.appendChild(heading);
+
+    if (initiative.description) {
+        const description = document.createElement("p");
+        description.textContent = escapeText(initiative.description);
+        card.appendChild(description);
+    }
+
+    if (initiative.location) {
+        const location = document.createElement("p");
+        const label = document.createElement("strong");
+        label.textContent = "Location: ";
+        location.append(label, document.createTextNode(escapeText(initiative.location)));
+        card.appendChild(location);
+    }
+
+    if (initiative.initiative_date) {
+        const date = document.createElement("p");
+        const label = document.createElement("strong");
+        label.textContent = "Date: ";
+        const dateValue = String(initiative.initiative_date).slice(0, 10);
+        date.append(label, document.createTextNode(dateValue));
+        card.appendChild(date);
+    }
+
+    if (initiative.status) {
+        const status = document.createElement("p");
+        const label = document.createElement("strong");
+        label.textContent = "Status: ";
+        status.append(label, document.createTextNode(escapeText(initiative.status)));
+        card.appendChild(status);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "initiative-actions";
+
+    const awarenessType = getAwarenessType(initiative);
+    if (awarenessType) {
+        const learnButton = document.createElement("button");
+        learnButton.type = "button";
+        learnButton.textContent = "Learn More";
+        learnButton.addEventListener("click", () => showAwareness(awarenessType));
+        actions.appendChild(learnButton);
+    }
+
+    const joinButton = document.createElement("button");
+    joinButton.type = "button";
+    joinButton.textContent = "Join Initiative";
+    joinButton.addEventListener("click", () => joinInitiative(initiative.initiative_id, joinButton));
+    actions.appendChild(joinButton);
+
+    card.appendChild(actions);
+    return card;
+}
+
+function renderCommunityInitiatives(initiatives) {
+    const container = document.getElementById("initiativeList");
+    container.innerHTML = "";
+
+    if (!initiatives.length) {
+        const message = document.createElement("p");
+        message.textContent = "No community initiatives have been added yet.";
+        container.appendChild(message);
+        return;
+    }
+
+    initiatives.forEach(initiative => container.appendChild(createInitiativeCard(initiative)));
+    updateStatusFilter(initiatives);
+    filterInitiatives();
+}
+
+function updateStatusFilter(initiatives) {
+    const filter = document.getElementById("categoryFilter");
+    const selected = filter.value;
+    const statuses = [...new Set(initiatives
+        .map(item => escapeText(item.status).trim())
+        .filter(Boolean))];
+
+    filter.innerHTML = "";
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All Statuses";
+    filter.appendChild(allOption);
+
+    statuses.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        filter.appendChild(option);
+    });
+
+    if (statuses.includes(selected)) filter.value = selected;
+}
+
+function filterInitiatives() {
+    const searchText = document.getElementById("initiativeSearch").value.toLowerCase().trim();
+    const selectedStatus = document.getElementById("categoryFilter").value;
+
+    document.querySelectorAll("#initiativeList .initiative-card").forEach(card => {
+        const matchesSearch = card.textContent.toLowerCase().includes(searchText);
+        const matchesStatus = selectedStatus === "all" || card.dataset.status === selectedStatus;
+        card.style.display = matchesSearch && matchesStatus ? "block" : "none";
+    });
+}
+
+function showAwareness(type) {
+    const panels = ["solarAwareness", "treeAwareness", "energyAwareness", "ewasteAwareness"];
+    const selectedPanel = document.getElementById(type + "Awareness");
+
+    panels.forEach(id => {
+        const panel = document.getElementById(id);
+        if (panel) panel.style.display = "none";
+    });
+
+    if (selectedPanel) {
+        selectedPanel.style.display = "block";
+        selectedPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+async function joinInitiative(initiativeId, button) {
+    if (!initiativeId) {
+        alert("Initiative details are not available.");
+        return;
+    }
+
+    button.disabled = true;
+    try {
+        const response = await fetch("/api/community-join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initiative_id: initiativeId })
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.error || "Unable to join this initiative.");
+            button.disabled = false;
+            return;
+        }
+
+        button.textContent = "Joined";
+        await loadMyCommunityInitiatives();
+        alert(result.message || "You have joined this initiative.");
+    } catch (error) {
+        console.error("Join initiative error:", error);
+        alert("Unable to join initiative. Please try again.");
+        button.disabled = false;
+    }
+}
+
+async function loadCommunityInitiatives() {
+    const container = document.getElementById("initiativeList");
+    try {
+        const response = await fetch("/api/community-initiatives", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Request failed (${response.status})`);
+        const initiatives = await response.json();
+        if (!Array.isArray(initiatives)) throw new Error("Unexpected initiative data format");
+
+        communityInitiatives = initiatives;
+        renderCommunityInitiatives(communityInitiatives);
+    } catch (error) {
+        console.error("Community initiatives error:", error);
+        container.innerHTML = "<p>Unable to load initiatives. Please refresh the page.</p>";
+    }
+}
+
+async function loadMyCommunityInitiatives() {
+    const container = document.getElementById("myInitiatives");
+    try {
+        const response = await fetch("/api/my-community-initiatives", { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load joined initiatives");
+
+        const joined = Array.isArray(result.initiatives) ? result.initiatives : [];
+        container.innerHTML = "";
+
+        if (!joined.length) {
+            const message = document.createElement("p");
+            message.textContent = "You have not joined any initiatives yet.";
+            container.appendChild(message);
+        } else {
+            joined.forEach(initiative => {
+                const item = document.createElement("div");
+                item.className = "initiative-card";
+                const heading = document.createElement("h3");
+                heading.textContent = escapeText(initiative.initiative_name);
+                const status = document.createElement("p");
+                status.textContent = "Status: Joined";
+                item.append(heading, status);
+                container.appendChild(item);
+            });
+        }
+
+        const joinedIds = new Set(joined.map(item => String(item.initiative_id)));
+        document.querySelectorAll("#initiativeList .initiative-card").forEach(card => {
+            const button = card.querySelector(".initiative-actions button:last-child");
+            if (button && joinedIds.has(String(card.dataset.initiativeId))) {
+                button.textContent = "Joined";
+                button.disabled = true;
+            }
+        });
+    } catch (error) {
+        console.error("Unable to load joined initiatives:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadCommunityInitiatives();
+    await loadMyCommunityInitiatives();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SolarConnect | Energy Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="side-nav">
+
+    <a href="/" class="nav-item active">▦ &nbsp; Overview</a>
+    <a href="/energy-audit" class="nav-item">⚡ &nbsp; Energy Audit</a>
+    <a href="/solar-planner" class="nav-item">☀ &nbsp; Solar Planner</a>
+    <a href="/community" class="nav-item">♧ &nbsp; Community</a>
+    <a href="/savings-tracker" class="nav-item">▤ &nbsp; Savings Tracker</a>
+    <a href="/solar-awareness" class="nav-item">📘 &nbsp; Solar Awareness</a>
+
+</nav>
+
+        <p class="menu-label">ASSISTANCE</p>
+
+        <nav class="side-nav">
+            <a href="/ai-assistant" class="nav-item">✧ &nbsp; AI Assistant</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <h4>Go Green!</h4>
+                <p>Make smarter energy decisions for a sustainable future.</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main-content">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+            <h2>Energy Overview</h2>
+        </div>
+
+        <div class="topbar-right">
+            <span class="status">● System Online</span>
+            <div class="profile">VA</div>
+
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('user_logout') }}" class="logout-btn">
+                    Logout
+                </a>
+            {% endif %}
+        </div>
+
+    </header>
+
+
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-section">
+
+            <div>
+
+                <p class="welcome-tag">SMART ENERGY MANAGEMENT</p>
+
+                <h1>Power a Greener Tomorrow.</h1>
+
+                <p>
+                    Understand your energy consumption, explore rooftop
+                    solar potential and make sustainable energy decisions.
+                </p>
+
+                
+                <a href="/solar-planner" class="primary-btn">
+                Explore Solar Planner →
+                </a>
+
+            </div>
+
+            <div class="sun-illustration">☀</div>
+
+        </section>
+
+
+        <!-- DASHBOARD METRICS -->
+
+        <section class="metrics-grid">
+
+            <!-- SOLAR RADIATION -->
+
+            <div class="metric-card">
+
+                <div class="metric-top">
+                    <span>Solar Radiation</span>
+                    <div class="metric-icon">☀</div>
+                </div>
+
+                <h2>{{ average_radiation }}</h2>
+
+                <p>kWh/m²/day · Average dataset radiation</p>
+
+            </div>
+
+
+            <!-- ENERGY CONSUMPTION -->
+<div class="metric-card">
+    <div class="metric-top">
+        <span>Energy Consumption</span>
+        <div class="metric-icon">⚡</div>
+    </div>
+    <h2>
+    {% if dashboard_consumption is not none %}
+        {{ "%.2f"|format(dashboard_consumption) }} kWh
+    {% else %}
+        --
+    {% endif %}
+</h2>
+<p>Monthly household consumption</p>
+</div>
+
+<!-- SOLAR POTENTIAL -->
+<div class="metric-card">
+    <div class="metric-top">
+        <span>Solar Potential</span>
+        <div class="metric-icon">◇</div>
+    </div>
+    <h2>
+    {% if dashboard_potential is not none %}
+        {{ "%.2f"|format(dashboard_potential) }} kWh
+    {% else %}
+        --
+    {% endif %}
+</h2>
+<p>Estimated monthly solar generation</p>
+</div>
+
+<!-- ESTIMATED SAVINGS -->
+<div class="metric-card">
+    <div class="metric-top">
+        <span>Estimated Monthly Savings</span>
+        <div class="metric-icon">₹</div>
+    </div>
+    <h2>
+    {% if dashboard_savings is not none %}
+        ₹{{ "{:,.2f}".format(dashboard_savings) }}
+    {% else %}
+        --
+    {% endif %}
+</h2>
+<p>Monthly savings from your latest calculation</p>
+</div>
+</section>
+
+        <!-- ANALYTICS -->
+
+        <section class="analytics-grid">
+
+            <div class="panel chart-panel">
+
+                <div class="panel-heading">
+    <div>
+        <h3>Solar Radiation Analytics</h3>
+        <p>Historical solar radiation trends for Bengaluru</p>
+    </div>
+
+    <div class="year-filter">
+        <label for="yearSelect">Year:</label>
+
+        <select id="yearSelect">
+            <option value="all">All Years</option>
+            <option value="2021">2021</option>
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+        </select>
+    </div>
+</div>
+
+                <canvas id="solarChart"></canvas>
+
+            </div>
+
+
+            <!-- ENERGY INSIGHTS -->
+
+            <div class="panel insights-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Energy Insights</h3>
+                        <p>Explore your renewable energy opportunities</p>
+                    </div>
+
+                </div>
+
+
+                <div class="insight-item">
+
+                    <div class="insight-icon">☀</div>
+
+                    <div>
+                        <h4>Solar Energy</h4>
+                        <p>Explore rooftop solar energy as a clean electricity source.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="insight-item">
+
+                    <div class="insight-icon">⚡</div>
+
+                    <div>
+                        <h4>Energy Efficiency</h4>
+                        <p>Monitor household electricity consumption and identify saving opportunities.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="insight-item">
+
+                    <div class="insight-icon">♧</div>
+
+                    <div>
+                        <h4>Green Community</h4>
+                        <p>Participate in community renewable energy initiatives.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- APPLICATION MODULES -->
+
+        <section class="modules-section">
+
+            <div class="module-grid">
+
+    <!-- ENERGY AUDIT -->
+    <div class="module-card">
+        <div class="module-icon">⚡</div>
+        <h3>Smart Energy Audit</h3>
+        <p>Analyse household electricity consumption and identify energy-saving opportunities.</p>
+        <a href="/energy-audit" class="module-link">Explore →</a>
+    </div>
+
+    <!-- SOLAR PLANNER -->
+    <div class="module-card">
+        <div class="module-icon">☀</div>
+        <h3>Solar Adoption Planner</h3>
+        <p>Evaluate rooftop solar suitability and explore potential solar installation options.</p>
+        <a href="/solar-planner" class="module-link">Explore →</a>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="module-card">
+        <div class="module-icon">♧</div>
+        <h3>Community Initiatives</h3>
+        <p>Discover and participate in renewable energy awareness activities.</p>
+        <a href="/community" class="module-link">Explore →</a>
+    </div>
+
+    <!-- SAVINGS TRACKER -->
+    <div class="module-card">
+        <div class="module-icon">₹</div>
+        <h3>Savings Tracker</h3>
+        <p>Track energy savings and monitor renewable energy progress.</p>
+        <a href="/savings-tracker" class="nav-item">▤ &nbsp; Energy Savings
+</a>
+    </div>
+    
+
+<div class="module-card">
+    <div class="module-icon">☀</div>
+    <h3>Solar Awareness</h3>
+    <p>Learn about solar energy, government subsidies and discover rooftop solar installation partners.</p>
+    <a href="/solar-awareness" class="module-link">Explore →</a>
+</div>
+
+    <!-- AI ASSISTANT -->
+    <div class="module-card">
+        <div class="module-icon">✧</div>
+        <h3>AI Energy Assistant</h3>
+        <p>Get intelligent assistance and recommendations for sustainable energy.</p>
+        <a href="/ai-assistant" class="module-link">Explore →</a>
+    </div>
+
+    
+
+</div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            <p>
+                © 2026 SolarConnect. Community Renewable Energy Awareness and Management Portal.
+            </p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- SOLAR RADIATION GRAPH -->
+
+<script>
+let solarChart = null;
+
+async function loadSolarData(year) {
+
+    try {
+        const response = await fetch(
+            `/api/solar-data?year=${year}`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load solar data");
+        }
+
+        const result = await response.json();
+
+        const ctx = document.getElementById("solarChart");
+
+        if (solarChart !== null) {
+            solarChart.destroy();
+        }
+
+        solarChart = new Chart(ctx, {
+            type: "line",
+
+            data: {
+                labels: result.labels,
+
+                datasets: [{
+                    label: `Solar Radiation - ${year === "all" ? "All Years" : year}`,
+                    data: result.values,
+                    borderColor: "#249765",
+                    backgroundColor: "rgba(36,151,101,0.12)",
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Solar Radiation (kWh/m²/day)"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Chart error:", error);
+    }
+}
+
+// Initial chart
+loadSolarData("all");
+
+// Year selection
+document.getElementById("yearSelect").addEventListener("change", function () {
+
+    console.log("Selected year:", this.value);
+
+    loadSolarData(this.value);
+
+});
+</script>
+
+</body>
+
+
+<script>
+async function calculateSolar() {
+
+    const rooftopAreaSqFt = Number(document.getElementById("rooftopArea").value);
+    const rooftopArea = rooftopAreaSqFt * 0.092903;
+    const panelEfficiency = Number(document.getElementById("panelEfficiency").value);
+    const performanceRatio = Number(document.getElementById("performanceRatio").value);
+
+    if (rooftopArea <= 0 || !Number.isFinite(rooftopArea) ||
+        panelEfficiency <= 0 || panelEfficiency > 100 ||
+        performanceRatio <= 0 || performanceRatio > 100) {
+
+        alert("Please enter valid values.");
+        return;
+    }
+
+    const response = await fetch("/api/solar-calculator", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rooftop_area: rooftopArea,
+            panel_efficiency: panelEfficiency / 100,
+            performance_ratio: performanceRatio / 100
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error || "Calculation failed");
+        return;
+    }
+
+    document.getElementById("solarResult").innerHTML = `
+        <h3>Estimated Solar Generation</h3>
+        <p>Daily: <strong>${result.daily_generation_kwh} kWh</strong></p>
+        <p>Monthly: <strong>${result.monthly_generation_kwh} kWh</strong></p>
+        <p>Annual: <strong>${result.annual_generation_kwh} kWh</strong></p>
+    `;
+}
+</script>
+</html>

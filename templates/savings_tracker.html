@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Savings | SolarConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+    <a href="/" class="nav-item">▦ &nbsp; Overview</a>
+    <a href="/energy-audit" class="nav-item">⚡ &nbsp; Energy Audit</a>
+    <a href="/solar-planner" class="nav-item">☀ &nbsp; Solar Planner</a>
+    <a href="/community" class="nav-item">♧ &nbsp; Community</a>
+    <a href="/savings-tracker" class="nav-item active">▤ &nbsp; Savings Tracker</a>
+    <a href="/solar-awareness" class="nav-item">📘 &nbsp; Solar Awareness</a>
+    <a href="/ai-assistant" class="nav-item">✧ &nbsp; AI Assistant</a>
+</nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Energy Savings Tracker</h2>
+        </header>
+
+        <section class="content-area">
+
+            <h1>Understand Your Solar Savings</h1>
+            <p>
+                Discover how adopting rooftop solar can reduce your electricity
+                expenses and support a cleaner environment.
+            </p>
+
+            <div class="calculator-card">
+                <h2>Estimate Your Solar Bill Savings</h2>
+                <p>Enter your household details to estimate the financial benefit of solar adoption.</p>
+
+                
+
+
+<form id="solarSavingsForm">
+
+    <label for="monthlyConsumption">
+        Monthly Household Electricity Consumption (kWh)
+    </label>
+
+    <input
+        type="number"
+        id="monthlyConsumption"
+        min="1"
+        step="0.01"
+        placeholder="Example: 300"
+        required
+    >
+
+    <label for="sanctionedLoad">
+        Sanctioned Load (kW)
+    </label>
+
+    <input
+        type="number"
+        id="sanctionedLoad"
+        min="0.1"
+        step="0.1"
+        placeholder="Example: 3"
+        required
+    >
+
+    <label for="tariff">
+        Electricity Energy Charge per Unit (₹)
+    </label>
+
+    <input
+        type="number"
+        id="tariff"
+        min="0.01"
+        step="0.01"
+        value="5.80"
+        required
+    >
+
+    <div id="solarGenerationInfo" class="solar-generation-info">
+        Solar generation will be retrieved automatically from Solar Planner.
+    </div>
+
+    <button type="submit">
+        Calculate My Solar Savings
+    </button>
+
+</form>
+
+
+            </div>
+
+            
+<section id="solarSavingsResults" style="display:none;">
+
+    <h2 class="community-heading">Your Solar Savings Comparison</h2>
+
+    <div class="solar-comparison-card">
+        <table class="solar-comparison-table">
+            <thead>
+                <tr>
+                    <th>Details</th>
+                    <th>Without solar</th>
+                    <th>With solar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Monthly consumption</td>
+                    <td id="withoutConsumption">--</td>
+                    <td id="withConsumption">--</td>
+                </tr>
+
+                <tr>
+                    <td>Solar energy used</td>
+                    <td>0 units</td>
+                    <td id="solarUsed">--</td>
+                </tr>
+
+                <tr>
+                    <td>Grid electricity required</td>
+                    <td id="withoutGrid">--</td>
+                    <td id="withGrid">--</td>
+                </tr>
+
+                <tr>
+                    <td>Energy charge</td>
+                    <td id="withoutCharge">--</td>
+                    <td id="withCharge">--</td>
+                </tr>
+
+<tr>
+    <td>Fixed charge</td>
+    <td id="withoutFixedCharge">--</td>
+    <td id="withFixedCharge">--</td>
+</tr>
+
+<tr class="total-bill-row">
+    <td>Total estimated electricity bill</td>
+    <td id="withoutTotalBill">--</td>
+    <td id="withTotalBill">--</td>
+</tr>
+
+            </tbody>
+        </table>
+
+        <div class="solar-savings-highlight">
+            <p>Illustrative monthly energy-charge reduction</p>
+            <h2 id="monthlySavingsResult">--</h2>
+            <span id="annualSavingsResult"></span>
+        </div>
+    </div>
+
+    <div class="calculator-card">
+        <h2>Environmental Benefits</h2>
+        <p id="environmentResult"></p>
+    </div>
+
+<div class="calculator-card">
+    <h2>Electricity Bill Comparison</h2>
+    <div class="energy-chart-container">
+        <canvas id="solarSavingsChart"></canvas>
+    </div>
+</div>
+
+<div class="calculator-card">
+    <h2>Understanding Your Savings</h2>
+    <p id="savingsExplanation"></p>
+</div>
+
+
+</section>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+ 
+
+
+let solarSavingsChart;
+
+document.getElementById("solarSavingsForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const consumption = Number(
+        document.getElementById("monthlyConsumption").value
+    );
+
+    const sanctionedLoad = Number(
+        document.getElementById("sanctionedLoad").value
+    );
+
+    const tariff = Number(
+        document.getElementById("tariff").value
+    );
+
+    // Retrieve solar generation from Solar Planner
+    const savedData = localStorage.getItem("solarGenerationData");
+
+    if (!savedData) {
+        alert("Please calculate your solar generation in Solar Planner first.");
+        return;
+    }
+
+    let solarData;
+
+    try {
+        solarData = JSON.parse(savedData);
+    } catch (error) {
+        alert("Solar Planner data is invalid. Please calculate again.");
+        return;
+    }
+
+    const monthlyGeneration = Number(solarData.monthly);
+
+    if (
+        !Number.isFinite(consumption) || consumption <= 0 ||
+        !Number.isFinite(sanctionedLoad) || sanctionedLoad <= 0 ||
+        !Number.isFinite(tariff) || tariff <= 0 ||
+        !Number.isFinite(monthlyGeneration) || monthlyGeneration < 0
+    ) {
+        alert("Please enter valid values and recalculate Solar Planner.");
+        return;
+    }
+
+    // Assumptions used for this illustrative estimate
+    const SELF_CONSUMPTION_RATE = 0.70;
+    const FIXED_CHARGE_PER_KW = 150;
+
+    // Solar energy directly used by the household
+    const solarUsed = Math.min(
+    consumption * 0.70,
+    monthlyGeneration
+);
+
+    // Electricity drawn from the grid
+    const gridWithoutSolar = consumption;
+    const gridWithSolar = consumption - solarUsed;
+
+    // Energy charges
+    const energyChargeBefore = gridWithoutSolar * tariff;
+    const energyChargeAfter = gridWithSolar * tariff;
+
+    // Fixed charges remain payable in both cases
+    const fixedCharge = sanctionedLoad * FIXED_CHARGE_PER_KW;
+
+    // Estimated total bills
+    const billBefore = energyChargeBefore + fixedCharge;
+    const billAfter = energyChargeAfter + fixedCharge;
+
+    // Estimated savings
+    const monthlySavings = billBefore - billAfter;
+    const annualSavings = monthlySavings * 12;
+
+    // Environmental estimate
+    // Illustrative grid emission factor
+const CO2_EMISSION_FACTOR = 0.7; // kg CO2 per kWh
+
+const monthlyCO2Reduction = solarUsed * CO2_EMISSION_FACTOR;
+const annualCO2Reduction = monthlyCO2Reduction * 12;
+
+// SAVE SAVINGS DATA TO MYSQL
+fetch("/api/savings-tracker", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        monthly_consumption: consumption,
+        sanctioned_load: sanctionedLoad,
+        tariff: tariff,
+        monthly_solar_generation: monthlyGeneration,
+        solar_energy_used: solarUsed,
+        grid_consumption_after_solar: gridWithSolar,
+        bill_without_solar: billBefore,
+        bill_with_solar: billAfter,
+        monthly_savings: monthlySavings,
+        annual_savings: annualSavings,
+        monthly_co2_reduction: monthlyCO2Reduction,
+        annual_co2_reduction: annualCO2Reduction
+    })
+})
+.then(async response => {
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || "Unable to save savings record");
+    }
+
+    console.log(result.message);
+})
+.catch(error => {
+    console.error("Savings Tracker database error:", error);
+    alert("Savings were calculated, but could not be saved to the database.");
+});
+
+
+    // Update comparison table
+    document.getElementById("withoutConsumption").textContent =
+        consumption.toFixed(2) + " units";
+
+    document.getElementById("withConsumption").textContent =
+        consumption.toFixed(2) + " units";
+
+    document.getElementById("solarUsed").textContent =
+        "0 units";
+
+    // Show solar used under the WITH SOLAR column
+    document.getElementById("solarUsed").textContent =
+        solarUsed.toFixed(2) + " units";
+
+    document.getElementById("withoutGrid").textContent =
+        gridWithoutSolar.toFixed(2) + " units";
+
+    document.getElementById("withGrid").textContent =
+        gridWithSolar.toFixed(2) + " units";
+
+    document.getElementById("withoutCharge").textContent =
+        "₹" + energyChargeBefore.toFixed(2);
+
+    document.getElementById("withCharge").textContent =
+        "₹" + energyChargeAfter.toFixed(2);
+
+document.getElementById("withoutFixedCharge").textContent =
+    "₹" + fixedCharge.toFixed(2);
+
+document.getElementById("withFixedCharge").textContent =
+    "₹" + fixedCharge.toFixed(2);
+
+document.getElementById("withoutTotalBill").textContent =
+    "₹" + billBefore.toFixed(2);
+
+document.getElementById("withTotalBill").textContent =
+    "₹" + billAfter.toFixed(2);
+
+
+    // Update savings summary
+    document.getElementById("monthlySavingsResult").textContent =
+        "₹" + monthlySavings.toFixed(2);
+
+    document.getElementById("annualSavingsResult").textContent =
+        "Estimated annual savings: ₹" + annualSavings.toFixed(2);
+
+    // Environmental benefits
+    document.getElementById("environmentResult").innerHTML = `
+    <p>Monthly estimated CO₂ reduction:
+        <strong>${monthlyCO2Reduction.toFixed(2)} kg</strong>
+    </p>
+    <p>Annual estimated CO₂ reduction:
+        <strong>${annualCO2Reduction.toFixed(2)} kg</strong>
+    </p>
+    <p class="environment-note">
+        This estimate is based on an illustrative grid emission factor
+        of 0.7 kg CO₂ per kWh of solar electricity used.
+    </p>
+`;
+
+    // Understanding the savings
+    document.getElementById("savingsExplanation").textContent =
+        "Your Solar Planner estimates " +
+        monthlyGeneration.toFixed(2) +
+        " kWh of solar generation per month. Assuming 70% direct household " +
+        "self-consumption, approximately " +
+        solarUsed.toFixed(2) +
+        " units offset grid electricity. Your estimated bill reduces from ₹" +
+        billBefore.toFixed(2) + " to ₹" +
+        billAfter.toFixed(2) +
+        ". The fixed charge of ₹" + fixedCharge.toFixed(2) +
+        " remains included in both estimates. Export credits, taxes and " +
+        "other applicable charges are not included.";
+
+    // Update solar generation information
+    document.getElementById("solarGenerationInfo").textContent =
+        "Retrieved from Solar Planner: " +
+        monthlyGeneration.toFixed(2) +
+        " kWh estimated monthly generation. Assumed direct self-consumption: 70%.";
+
+    // Display results
+    document.getElementById("solarSavingsResults").style.display = "block";
+
+    // Update comparison chart
+    if (solarSavingsChart) {
+        solarSavingsChart.destroy();
+    }
+
+    solarSavingsChart = new Chart(
+        document.getElementById("solarSavingsChart"),
+        {
+            type: "bar",
+            data: {
+                labels: ["Without Solar", "With Solar"],
+                datasets: [
+                    {
+                        label: "Energy Charge",
+                        data: [energyChargeBefore, energyChargeAfter],
+                        backgroundColor: "#47845d",
+                        stack: "bill"
+                    },
+                    {
+                        label: "Fixed Charge",
+                        data: [fixedCharge, fixedCharge],
+                        backgroundColor: "#91b99a",
+                        stack: "bill"
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            footer: function(items) {
+                                const total = items.reduce(
+                                    (sum, item) => sum + item.parsed.y,
+                                    0
+                                );
+                                return "Total estimated bill: ₹" + total.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Estimated Monthly Bill (₹)"
+                        }
+                    }
+                }
+            }
+        }
+    );
+});
+
+
+
+</script>
+
+</body>
+</html>

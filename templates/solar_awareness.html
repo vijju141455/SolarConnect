@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Awareness | SolarConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+/* Main page */
+.awareness-container {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 30px;
+    color: #26332b;
+    background: #f7f9f7;
+}
+
+/* Header */
+.awareness-header {
+    background: #ffffff;
+    border: 1px solid #e5e9e5;
+    border-left: 5px solid #39945a;
+    padding: 28px 30px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+}
+
+.awareness-header::after {
+    color: rgba(40, 120, 65, 0.08);
+}
+
+.awareness-header h1 {
+    color: #24352a;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.awareness-header p {
+    color: #536158;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 700px;
+}
+
+/* Sections */
+.awareness-section {
+    margin-bottom: 30px;
+}
+
+.awareness-section h2 {
+    color: #273b2e;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 15px;
+    padding-left: 12px;
+    border-left: 4px solid #39945a;
+}
+
+/* Grid */
+.awareness-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+/* Cards */
+.awareness-card {
+    background: #ffffff;
+    padding: 22px;
+    border: 1px solid #e4e9e4;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.awareness-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0,0,0,0.07);
+}
+
+.awareness-card h3 {
+    color: #2d6240;
+    font-size: 16px;
+    font-weight: 650;
+    margin: 0 0 10px;
+}
+
+.awareness-card p {
+    color: #46534a;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Scheme card */
+.awareness-section > .awareness-card {
+    padding: 25px;
+}
+
+/* Subsidy cards */
+.subsidy-card {
+    background: #ffffff;
+    border: 1px solid #e2e9e2;
+    text-align: center;
+    padding: 24px 18px;
+}
+
+.subsidy-card h3 {
+    color: #35483a;
+    font-size: 15px;
+}
+
+.subsidy-amount {
+    color: #21834a;
+    font-size: 30px;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.subsidy-card p {
+    color: #59665d;
+    font-size: 13px;
+}
+
+/* Scheme notice */
+.scheme-note {
+    background: #fff8e9;
+    border: 1px solid #f0dfb8;
+    border-left: 4px solid #d6a43b;
+    padding: 15px 18px;
+    border-radius: 8px;
+    margin-top: 18px;
+    color: #5e4c2b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Links */
+.awareness-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 15px;
+    color: #247a45;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.awareness-link:hover {
+    color: #145c30;
+    text-decoration: underline;
+}
+
+/* Company cards */
+.company-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 185px;
+}
+
+.company-card h3 {
+    font-size: 17px;
+    color: #2d6240;
+}
+
+.company-location {
+    color: #69756d !important;
+    font-size: 12px !important;
+    margin-bottom: 12px !important;
+}
+
+.company-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid #edf0ed;
+}
+
+.company-actions a {
+    color: #247a45;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.company-actions a:hover {
+    color: #145c30;
+    text-decoration: underline;
+}
+
+/* Notes */
+.small-note {
+    color: #59665d;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .awareness-container {
+        padding: 18px;
+    }
+
+    .awareness-header {
+        padding: 24px 20px;
+    }
+
+    .awareness-header h1 {
+        font-size: 24px;
+    }
+
+    .awareness-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .awareness-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .awareness-header::after {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SHARED SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-item">▦ &nbsp; Overview</a>
+            <a href="/energy-audit" class="nav-item">⚡ &nbsp; Energy Audit</a>
+            <a href="/solar-planner" class="nav-item">☀ &nbsp; Solar Planner</a>
+            <a href="/community" class="nav-item">♧ &nbsp; Community</a>
+            <a href="/savings-tracker" class="nav-item">▤ &nbsp; Savings Tracker</a>
+            <a href="/solar-awareness" class="nav-item active">📘 &nbsp; Solar Awareness</a>
+            <a href="/ai-assistant" class="nav-item">✧ &nbsp; AI Assistant</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Solar Awareness</h2>
+            <div class="profile">VA</div>
+        </header>
+
+        <section class="content-area">
+            <div class="awareness-container">
+
+    
+
+    
+<!-- 1. SOLAR ENERGY BASICS -->
+{% set basics = awareness_contents | selectattr('section_key', 'equalto', 'basics') | list %}
+
+{% if basics %}
+<section class="awareness-section">
+    <h2>{{ basics[0].section_heading }}</h2>
+
+    <div class="awareness-grid">
+        {% for item in basics %}
+        <div class="awareness-card">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.content }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- 2. PM SURYA GHAR SCHEME -->
+{% set scheme = awareness_contents | selectattr('section_key', 'equalto', 'scheme') | list %}
+
+{% if scheme %}
+<section class="awareness-section">
+    <h2>{{ scheme[0].section_heading }}</h2>
+
+    {% for item in scheme %}
+    <div class="awareness-card">
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.content }}</p>
+
+        {% if item.website_url %}
+        <a class="awareness-link"
+           href="{{ item.website_url }}"
+           target="_blank" rel="noopener noreferrer">
+            {{ item.link_label or 'Visit Official Website' }} →
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+
+<!-- 3. GOVERNMENT SUBSIDY -->
+{% set subsidy = awareness_contents | selectattr('section_key', 'equalto', 'subsidy') | list %}
+
+{% if subsidy %}
+<section class="awareness-section">
+    <h2>{{ subsidy[0].section_heading }}</h2>
+
+    <div class="awareness-grid">
+        {% for item in subsidy %}
+            {% if item.title != 'Subsidy Information' %}
+            <div class="awareness-card subsidy-card">
+                <h3>{{ item.title }}</h3>
+                <div class="subsidy-amount">{{ item.amount }}</div>
+                <p>{{ item.content }}</p>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% for item in subsidy %}
+        {% if item.title == 'Subsidy Information' %}
+        <p class="small-note">{{ item.content }}</p>
+        {% endif %}
+    {% endfor %}
+
+    <a class="awareness-link"
+       href="https://pmsuryaghar.gov.in/"
+       target="_blank" rel="noopener noreferrer">
+        Check Subsidy and Application Details →
+    </a>
+</section>
+{% endif %}
+
+
+<!-- 4. SOLAR INSTALLATION PARTNERS -->
+{% set partners = awareness_contents | selectattr('section_key', 'equalto', 'partners') | list %}
+
+{% if partners %}
+<section class="awareness-section">
+    <h2>{{ partners[0].section_heading }}</h2>
+
+    <div class="awareness-grid">
+        {% for item in partners %}
+        <div class="awareness-card company-card">
+            <div>
+                <h3>{{ item.title }}</h3>
+
+                {% if item.location %}
+                <p class="company-location">{{ item.location }}</p>
+                {% endif %}
+
+                <p>{{ item.content }}</p>
+            </div>
+
+            <div class="company-actions">
+                {% if item.website_url %}
+                <a href="{{ item.website_url }}"
+                   target="_blank" rel="noopener noreferrer">
+                    Website ↗
+                </a>
+                {% endif %}
+
+                {% if item.phone %}
+                <a href="tel:{{ item.phone }}">
+                    Call Company
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="small-note">
+        These are suggested local service providers, not endorsements.
+        Before selecting a company, verify its current registration
+        on the PM Surya Ghar portal and check quotations, warranties
+        and service coverage.
+    </p>
+
+    <a class="awareness-link"
+       href="https://pmsuryaghar.gov.in/"
+       target="_blank" rel="noopener noreferrer">
+        Verify Registered Solar Vendors →
+    </a>
+</section>
+{% endif %}
+
+
+
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

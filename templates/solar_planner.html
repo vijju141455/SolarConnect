@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SolarConnect | Solar Planner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+       <nav class="side-nav">
+
+    <a href="/" class="nav-item">
+        ▦ &nbsp; Overview
+    </a>
+
+    <a href="/energy-audit" class="nav-item">
+        ⚡ &nbsp; Energy Audit
+    </a>
+
+    <a href="/solar-planner" class="nav-item active">
+        ☀ &nbsp; Solar Planner
+    </a>
+
+    <a href="/community" class="nav-item">
+        ♧ &nbsp; Community
+    </a>
+
+    <a href="/savings-tracker" class="nav-item">
+        ▤ &nbsp; Savings Tracker
+    </a>
+
+    <a href="/solar-awareness" class="nav-item">
+        📘 &nbsp; Solar Awareness
+    </a>
+
+</nav>
+
+        <p class="menu-label">ASSISTANCE</p>
+
+        <nav class="side-nav">
+            <a href="/ai-assistant" class="nav-item">✧ &nbsp; AI Assistant</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <h4>Go Green!</h4>
+                <p>Make smarter energy decisions for a sustainable future.</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2 class="planner-page-title">☀ Solar Adoption Planner</h2>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status">● System Online</span>
+                <div class="profile">VA</div>
+            </div>
+
+        </header>
+
+
+        <!-- PAGE INTRODUCTION -->
+
+        
+
+        <!-- SOLAR CALCULATOR -->
+
+        <section class="panel solar-calculator">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>Solar Energy Generation Calculator</h3>
+                    <p>Estimate your rooftop solar energy generation</p>
+                </div>
+
+                <span class="chart-badge">SOLAR PLANNER</span>
+
+            </div>
+
+
+            <div class="calculator-content">
+
+                <div class="calculator-fields">
+
+                    <div class="form-group">
+                        <label for="rooftopArea">Usable Rooftop Area (sq ft)</label>
+                        <input type="number" id="rooftopArea" placeholder="e.g. 1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="panelEfficiency">Solar Panel Efficiency (%)</label>
+                        <input type="number" id="panelEfficiency" value="20">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="performanceRatio">Performance Ratio (%)</label>
+                        <input type="number" id="performanceRatio" value="80">
+                    </div>
+
+                </div>
+
+
+                <button class="calculate-btn" onclick="calculateSolar()">
+                    Calculate Generation →
+                </button>
+
+
+                <div id="solarResult" class="solar-result"></div>
+
+
+                <p class="calculator-note">
+                    Note: These values are estimated using historical NASA solar
+                    radiation data for Bengaluru. Actual generation may vary
+                    depending on rooftop direction, panel tilt, shading and
+                    installation conditions. The estimate assumes the entered
+                    rooftop area is fully usable for panels.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            <p>
+                © 2026 SolarConnect. Community Renewable Energy Awareness and Management Portal.
+            </p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- SOLAR CALCULATOR JAVASCRIPT -->
+
+<script>
+
+async function calculateSolar() {
+
+    const rooftopAreaSqFt = Number(
+        document.getElementById("rooftopArea").value
+    );
+
+    const rooftopArea = rooftopAreaSqFt * 0.092903;
+
+    const panelEfficiency = Number(
+        document.getElementById("panelEfficiency").value
+    );
+
+    const performanceRatio = Number(
+        document.getElementById("performanceRatio").value
+    );
+
+    if (
+        !Number.isFinite(rooftopAreaSqFt) ||
+        rooftopAreaSqFt <= 0 ||
+        !Number.isFinite(panelEfficiency) ||
+        panelEfficiency <= 0 ||
+        panelEfficiency > 100 ||
+        !Number.isFinite(performanceRatio) ||
+        performanceRatio <= 0 ||
+        performanceRatio > 100
+    ) {
+        alert("Please enter valid values.");
+        return;
+    }
+
+    const response = await fetch("/api/solar-calculator", {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            rooftop_area: rooftopArea,
+            panel_efficiency: panelEfficiency / 100,
+            performance_ratio: performanceRatio / 100
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error || "Calculation failed");
+        return;
+    }
+    // Save solar generation results for Energy Savings Tracker
+localStorage.setItem("solarGenerationData", JSON.stringify({
+    daily: result.daily_generation_kwh,
+    monthly: result.monthly_generation_kwh,
+    annual: result.annual_generation_kwh
+}));
+
+    document.getElementById("solarResult").innerHTML = `
+
+        <h3>Estimated Solar Generation</h3>
+
+        <p>
+            Daily:
+            <strong>${result.daily_generation_kwh} kWh</strong>
+        </p>
+
+        <p>
+            Monthly:
+            <strong>${result.monthly_generation_kwh} kWh</strong>
+        </p>
+
+        <p>
+            Annual:
+            <strong>${result.annual_generation_kwh} kWh</strong>
+        </p>
+
+    `;
+}
+
+</script>
+
+</body>
+</html>

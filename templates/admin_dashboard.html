@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SolarConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-dashboard-page">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <h2>SolarConnect</h2>
+            <span>Administration</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="active">Dashboard Overview</a>
+            <a href="{{ url_for('admin_users') }}">Manage Users</a>
+            <a href="{{ url_for('admin_calculations') }}">Solar Calculations</a>
+            <a href="{{ url_for('admin_energy_audits') }}">Energy Audits</a>
+            <a href="{{ url_for('admin_community_initiatives') }}">Community Initiatives</a>
+            <a href="{{ url_for('admin_savings_records') }}">Savings Records</a>
+            <a href="{{ url_for('admin_solar_awareness') }}">Solar Awareness</a>
+        </nav>
+
+        <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+            Logout
+        </a>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-header">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Monitor and manage your SolarConnect platform.</p>
+            </div>
+            <div class="admin-profile">
+                <span>Administrator</span>
+                <strong>{{ session.get('admin_username') }}</strong>
+            </div>
+        </header>
+
+        <section class="admin-welcome">
+            <h2>Welcome, Administrator!</h2>
+            <p>Here's an overview of your platform activity.</p>
+        </section>
+
+        <section class="admin-stats">
+
+            <div class="admin-stat-card" id="users">
+                <span>Registered Users</span>
+                <h2>{{ total_users }}</h2>
+                <p>Total user accounts</p>
+            </div>
+
+            <div class="admin-stat-card" id="calculations">
+                <span>Solar Calculations</span>
+                <h2>{{ total_calculations }}</h2>
+                <p>Total calculations saved</p>
+            </div>
+
+            <div class="admin-stat-card" id="audits">
+                <span>Energy Audits</span>
+                <h2>{{ total_audits }}</h2>
+                <p>Total audits recorded</p>
+            </div>
+
+            <div class="admin-stat-card" id="initiatives">
+                <span>Community Initiatives</span>
+                <h2>{{ total_initiatives }}</h2>
+                <p>Available initiatives</p>
+            </div>
+
+            <div class="admin-stat-card" id="savings">
+                <span>Savings Records</span>
+                <h2>{{ total_savings_records }}</h2>
+                <p>Total records saved</p>
+            </div>
+
+        </section>
+
+        
+<section class="admin-management">
+    <h2>Management Centre</h2>
+    <p>Manage your SolarConnect platform data.</p>
+
+    <div class="management-grid">
+
+        <a href="{{ url_for('admin_users') }}" class="management-card">
+            <h3>Registered Users</h3>
+            <p>View, edit and delete user accounts.</p>
+        </a>
+
+        <a href="{{ url_for('admin_calculations') }}" class="management-card">
+            <h3>Solar Calculations</h3>
+            <p>Manage saved solar calculations.</p>
+        </a>
+
+        <a href="{{ url_for('admin_energy_audits') }}" class="management-card">
+            <h3>Energy Audits</h3>
+            <p>Manage household energy audit records.</p>
+        </a>
+
+        <a href="{{ url_for('admin_community_initiatives') }}" class="management-card">
+            <h3>Community Initiatives</h3>
+            <p>Add, edit and manage initiatives.</p>
+        </a>
+
+        <a href="{{ url_for('admin_savings_records') }}" class="management-card">
+            <h3>Savings Records</h3>
+            <p>Manage saved energy savings records.</p>
+        </a>
+
+<a href="{{ url_for('admin_solar_awareness') }}" class="management-card">
+    <h3>Solar Awareness</h3>
+    <p>Add, edit and manage solar awareness information displayed to users.</p>
+</a>
+
+
+    </div>
+</section>
+
+
+    </main>
+</div>
+
+</body>
+</html>

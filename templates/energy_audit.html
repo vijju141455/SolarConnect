@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Energy Audit | SolarConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="/" class="nav-item">▦ &nbsp; Overview</a>
+
+            <a href="/energy-audit" class="nav-item active">
+                ⚡ &nbsp; Energy Audit
+            </a>
+            
+            <a href="/solar-planner" class="nav-item">
+                ☀ &nbsp; Solar Planner
+            </a>
+
+            <a href="/community" class="nav-item">
+                ♧ &nbsp; Community
+            </a>
+
+            <a href="/savings-tracker" class="nav-item">
+                ▤ &nbsp; Savings Tracker
+            </a>
+
+            <a href="/solar-awareness" class="nav-item">
+                📘 &nbsp; Solar Awareness
+            </a>
+
+            <a href="/ai-assistant" class="nav-item">
+                ✧ &nbsp; AI Assistant
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <h2>Smart Household Energy Audit</h2>
+            <div class="profile">VA</div>
+        </header>
+
+
+        <section class="content-area">
+
+            <h1>Understand Your Energy Consumption</h1>
+
+            <p>
+                Analyse your household electricity usage and discover
+                opportunities to improve energy efficiency.
+            </p>
+
+
+            <!-- ENERGY AUDIT FORM -->
+            <div class="calculator-card">
+
+                <h2>Household Energy Details</h2>
+
+                <form id="energyAuditForm">
+
+                    <label for="sanctionedLoad">
+    Sanctioned Load (kW)
+</label>
+
+<input
+    type="number"
+    id="sanctionedLoad"
+    placeholder="Example: 3"
+    min="1"
+    step="0.25"
+    required
+>
+
+                    <label for="units">
+                        Monthly Electricity Consumption (kWh)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="units"
+                        placeholder="Enter monthly units consumed"
+                        min="1"
+                        required
+                    >
+
+                    <label for="householdMembers">
+                        Number of Household Members
+                    </label>
+
+                    <input
+                        type="number"
+                        id="householdMembers"
+                        placeholder="Enter number of members"
+                        min="1"
+                        required
+                    >
+
+                    <button type="submit" class="calculate-btn">
+                        Analyse Energy Consumption
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- RESULTS -->
+            <div id="auditResults" style="display:none;">
+
+                <h2>Energy Audit Results</h2>
+
+                <div class="result-grid">
+
+    <div class="result-card">
+        <h3>Monthly Consumption</h3>
+        <p id="monthlyConsumption">0 kWh</p>
+    </div>
+
+    <div class="result-card">
+        <h3>Average Daily Consumption</h3>
+        <p id="dailyConsumption">0 kWh</p>
+    </div>
+
+    <div class="result-card">
+        <h3>BESCOM Energy Charge</h3>
+        <p id="energyCharge">₹0.00</p>
+    </div>
+
+    <div class="result-card">
+        <h3>Fixed Charge</h3>
+        <p id="fixedCharge">₹0.00</p>
+    </div>
+
+    <div class="result-card">
+        <h3>Estimated Monthly Total</h3>
+        <p id="estimatedTotal">₹0.00</p>
+    </div>
+
+<div class="bescom-note">
+    <h3> BESCOM Tariff Calculation Note</h3>
+
+    <ul>
+        <li>Energy charge: ₹5.80 per unit (kWh)</li>
+        <li>Fixed charge: ₹150 per kW of sanctioned load per month</li>
+        <li>Estimated total: Energy charge + Fixed charge</li>
+    </ul>
+
+    <p>
+        Note: This is an estimate of basic BESCOM charges.
+        Applicable electricity taxes and additional surcharges are excluded.
+    </p>
+</div>
+</div>
+
+                <div class="calculator-card">
+                    <h2>Energy Saving Recommendations</h2>
+                    <ul id="recommendations"></ul>
+                </div>
+             <!-- ENERGY CONSUMPTION CHART -->
+             <div class="calculator-card">
+             <h2>Household Energy Consumption Overview</h2>
+
+             <div style="max-width: 300px; height: 300px; margin: auto;">
+             <canvas id="energyChart"></canvas>
+             </div>
+             </div>
+             </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+document.getElementById("energyAuditForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const units = Number(
+    document.getElementById("units").value
+);
+
+const members = Number(
+    document.getElementById("householdMembers").value
+);
+
+const sanctionedLoad = Number(
+    document.getElementById("sanctionedLoad").value
+);
+
+if (
+    units <= 0 ||
+    members <= 0 ||
+    sanctionedLoad <= 0 ||
+    !Number.isFinite(units) ||
+    !Number.isFinite(members) ||
+    !Number.isFinite(sanctionedLoad)
+) {
+    alert("Please enter valid positive values.");
+    return;
+}
+
+// BESCOM domestic tariff FY 2026–27
+const ENERGY_RATE = 5.80;
+const FIXED_CHARGE_PER_KW = 150;
+
+// Electricity bill calculations
+const daily = units / 30;
+const energyCharge = units * ENERGY_RATE;
+const fixedCharge = sanctionedLoad * FIXED_CHARGE_PER_KW;
+const estimatedTotal = energyCharge + fixedCharge;
+
+// Save household consumption for Dashboard
+localStorage.setItem("energyAuditData", JSON.stringify({
+    monthlyConsumption: units,
+    dailyConsumption: daily
+}));
+// SAVE ENERGY AUDIT TO MYSQL
+try {
+    const response = await fetch("/api/energy-audit", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            sanctioned_load: sanctionedLoad,
+            monthly_consumption: units,
+            household_members: members,
+            daily_consumption: daily,
+            energy_charge: energyCharge,
+            fixed_charge: fixedCharge,
+            estimated_total: estimatedTotal
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || "Unable to save audit");
+    }
+
+    console.log("Energy audit saved to MySQL");
+
+} catch (error) {
+    console.error("Database error:", error);
+    alert("Energy audit calculated, but could not be saved to the database.");
+}
+
+    document.getElementById("monthlyConsumption")
+    .textContent = units.toFixed(2) + " kWh";
+
+document.getElementById("dailyConsumption")
+    .textContent = daily.toFixed(2) + " kWh";
+
+document.getElementById("energyCharge")
+    .textContent = "₹" + energyCharge.toFixed(2);
+
+document.getElementById("fixedCharge")
+    .textContent = "₹" + fixedCharge.toFixed(2);
+
+document.getElementById("estimatedTotal")
+    .textContent = "₹" + estimatedTotal.toFixed(2);
+
+    const recommendations = [];
+
+const unitsPerMember = units / members;
+
+if (units > 300) {
+    recommendations.push(
+        "Your monthly electricity consumption is relatively high. Reduce unnecessary appliance usage."
+    );
+} else if (units <= 150) {
+    recommendations.push(
+        "Your household has relatively low electricity consumption. Continue your energy-efficient habits."
+    );
+} else {
+    recommendations.push(
+        "Monitor your monthly electricity consumption to identify opportunities for improvement."
+    );
+}
+
+if (unitsPerMember > 100) {
+    recommendations.push(
+        "Electricity consumption per household member is high. Consider energy-efficient appliances."
+    );
+}
+
+recommendations.push(
+    "Your BESCOM energy charge is calculated at ₹5.80 per unit, with an additional fixed charge based on your sanctioned load."
+);
+
+recommendations.push(
+    "Switch off lights and appliances when they are not in use."
+);
+
+recommendations.push(
+    "Use LED lighting to reduce electricity consumption."
+);
+
+document.getElementById("recommendations").innerHTML =
+    recommendations.map(item => `<li>${item}</li>`).join("");
+
+    document.getElementById("auditResults").style.display = "block";
+    // HOUSEHOLD ENERGY CONSUMPTION CHART
+
+const ctx = document.getElementById("energyChart");
+
+if (window.energyAuditChart) {
+    window.energyAuditChart.destroy();
+}
+
+window.energyAuditChart = new Chart(ctx, {
+    type: "doughnut",
+
+    data: {
+        labels: [
+            "Monthly Electricity Consumption",
+            "Remaining Reference Consumption"
+        ],
+
+        datasets: [{
+            data: [
+                units,
+                Math.max(0, 300 - units)
+            ],
+            backgroundColor: [
+                "#47845d",
+                "#dce9df"
+            ],
+            borderWidth: 0
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: "bottom"
+            },
+            title: {
+                display: true,
+                text: "Monthly Electricity Usage (kWh)"
+            }
+        }
+    }
+});
+
+});
+
+</script>
+
+</body>
+</html>

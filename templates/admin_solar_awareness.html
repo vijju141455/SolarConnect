@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Awareness Management | SolarConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-dashboard-page">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <h2>SolarConnect</h2>
+            <span>Administration</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard Overview</a>
+            <a href="{{ url_for('admin_users') }}">Manage Users</a>
+            <a href="{{ url_for('admin_calculations') }}">Solar Calculations</a>
+            <a href="{{ url_for('admin_energy_audits') }}">Energy Audits</a>
+            <a href="{{ url_for('admin_community_initiatives') }}">Community Initiatives</a>
+            <a href="{{ url_for('admin_savings_records') }}">Savings Records</a>
+            <a href="{{ url_for('admin_solar_awareness') }}" class="active">Solar Awareness</a>
+        </nav>
+
+        <a href="{{ url_for('admin_logout') }}" class="admin-logout">Logout</a>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-header">
+            <div>
+                <h1>Solar Awareness Management</h1>
+                <p>Manage information displayed on the Solar Awareness page.</p>
+            </div>
+
+            <div class="admin-profile">
+                <span>Administrator</span>
+                <strong>{{ session.get('admin_username') }}</strong>
+            </div>
+        </header>
+
+        
+<section class="admin-management">
+    <h2>Add Awareness Content</h2>
+    <p>Add information that will appear on the user-facing Solar Awareness page.</p>
+
+    <form method="POST" action="{{ url_for('admin_create_solar_awareness') }}"
+          class="management-card">
+
+        <label>Section</label>
+        <select name="section_key" required>
+            <option value="basics">Solar Energy Basics</option>
+            <option value="scheme">PM Surya Ghar Scheme</option>
+            <option value="subsidy">Government Subsidy Details</option>
+            <option value="partners">Solar Installation Partners</option>
+        </select>
+
+        <label>Section Heading</label>
+        <input type="text" name="section_heading">
+
+        <label>Title</label>
+        <input type="text" name="title" required>
+
+        <label>Description / Content</label>
+        <textarea name="content" rows="4"></textarea>
+
+        <label>Amount</label>
+        <input type="text" name="amount">
+
+        <label>Location</label>
+        <input type="text" name="location">
+
+        <label>Website URL</label>
+        <input type="url" name="website_url">
+
+        <label>Phone</label>
+        <input type="text" name="phone">
+
+        <label>Link Label</label>
+        <input type="text" name="link_label">
+
+        <label>Display Order</label>
+        <input type="number" name="display_order" value="0">
+
+        <button type="submit">Add Content</button>
+    </form>
+
+    <hr>
+
+    <h2>Manage Existing Content</h2>
+
+    {% if contents %}
+        {% for item in contents %}
+            <form method="POST"
+                  action="{{ url_for('admin_edit_solar_awareness', content_id=item.content_id) }}"
+                  class="management-card">
+
+                <h3>Edit: {{ item.title }}</h3>
+
+                <label>Section</label>
+                <select name="section_key" required>
+                    <option value="basics" {% if item.section_key == 'basics' %}selected{% endif %}>Solar Energy Basics</option>
+                    <option value="scheme" {% if item.section_key == 'scheme' %}selected{% endif %}>PM Surya Ghar Scheme</option>
+                    <option value="subsidy" {% if item.section_key == 'subsidy' %}selected{% endif %}>Government Subsidy Details</option>
+                    <option value="partners" {% if item.section_key == 'partners' %}selected{% endif %}>Solar Installation Partners</option>
+                </select>
+
+                <label>Section Heading</label>
+                <input type="text" name="section_heading"
+                       value="{{ item.section_heading or '' }}">
+
+                <label>Title</label>
+                <input type="text" name="title" value="{{ item.title }}" required>
+
+                <label>Description / Content</label>
+                <textarea name="content" rows="4">{{ item.content or '' }}</textarea>
+
+                <label>Amount</label>
+                <input type="text" name="amount" value="{{ item.amount or '' }}">
+
+                <label>Location</label>
+                <input type="text" name="location" value="{{ item.location or '' }}">
+
+                <label>Website URL</label>
+                <input type="url" name="website_url" value="{{ item.website_url or '' }}">
+
+                <label>Phone</label>
+                <input type="text" name="phone" value="{{ item.phone or '' }}">
+
+                <label>Link Label</label>
+                <input type="text" name="link_label" value="{{ item.link_label or '' }}">
+
+                <label>Display Order</label>
+                <input type="number" name="display_order" value="{{ item.display_order }}">
+
+                <label>Status</label>
+                <select name="is_active">
+                    <option value="1" {% if item.is_active %}selected{% endif %}>Active</option>
+                    <option value="0" {% if not item.is_active %}selected{% endif %}>Inactive</option>
+                </select>
+
+                <button type="submit">Update Content</button>
+            </form>
+
+
+<form method="POST"
+      action="{{ url_for('admin_delete_solar_awareness', content_id=item.content_id) }}"
+      onsubmit="return confirm('Are you sure you want to delete this content?');">
+
+    <button type="submit">Delete Content</button>
+</form>
+
+        {% endfor %}
+    {% else %}
+        <p>No awareness content has been added yet.</p>
+    {% endif %}
+</section>
+
+
+    </main>
+</div>
+
+</body>
+</html>

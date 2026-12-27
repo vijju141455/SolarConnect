@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energy Audits | SolarConnect Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .manage-page{max-width:1450px;margin:36px auto;padding:0 22px;color:#24332b}
+    .manage-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+    .manage-link,.manage-btn{display:inline-block;padding:9px 13px;border:0;border-radius:8px;background:#2f7654;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+    .manage-alert{padding:11px 14px;border-radius:8px;background:#edf7ef;margin:12px 0}
+    .manage-alert.error{background:#fff0ef;color:#8c2929}
+    .manage-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e9e4;border-radius:12px}
+    .manage-table{width:100%;border-collapse:collapse;min-width:1500px}
+    .manage-table th,.manage-table td{padding:11px;text-align:left;border-bottom:1px solid #edf0ed;vertical-align:middle}
+    .manage-table th{background:#f5f8f5;white-space:nowrap}
+    .manage-table input{width:105px;padding:8px;border:1px solid #d6ded7;border-radius:7px}
+    .manage-actions{display:flex;gap:7px;align-items:center}
+    .delete-btn{background:#a83d3d}
+    .muted{color:#68766d}
+  </style>
+</head>
+<body>
+  <main class="manage-page">
+    <header class="manage-head">
+      <div><h1>Energy Audit Records</h1><p class="muted">Review, update and delete household energy audit records.</p></div>
+      <a class="manage-link" href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+    </header>
+    {% if request.args.get('message') %}<div class="manage-alert">{{ request.args.get('message') }}</div>{% endif %}
+    {% if request.args.get('error') %}<div class="manage-alert error">{{ request.args.get('error') }}</div>{% endif %}
+    <div class="manage-wrap">
+      <table class="manage-table">
+        <thead><tr><th>ID</th><th>User</th><th>Email</th><th>Sanctioned load</th><th>Monthly consumption</th><th>Members</th><th>Daily consumption</th><th>Energy charge</th><th>Fixed charge</th><th>Estimated total</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in audits %}
+          <tr>
+            <td>{{ item.audit_id }}</td><td>{{ item.full_name or 'Guest / account unavailable' }}</td><td>{{ item.email or '—' }}</td>
+            <td colspan="7">
+              <form id="edit-{{ item.audit_id }}" method="POST" action="{{ url_for('admin_edit_energy_audit', audit_id=item.audit_id) }}" class="manage-actions">
+                <input type="number" step="0.01" min="0.01" name="sanctioned_load" value="{{ item.sanctioned_load }}" aria-label="Sanctioned load" required>
+                <input type="number" step="0.01" min="0.01" name="monthly_consumption" value="{{ item.monthly_consumption }}" aria-label="Monthly consumption" required>
+                <input type="number" step="1" min="1" name="household_members" value="{{ item.household_members }}" aria-label="Household members" required>
+                <input type="number" step="0.01" min="0" name="daily_consumption" value="{{ item.daily_consumption }}" aria-label="Daily consumption" required>
+                <input type="number" step="0.01" min="0" name="energy_charge" value="{{ item.energy_charge }}" aria-label="Energy charge" required>
+                <input type="number" step="0.01" min="0" name="fixed_charge" value="{{ item.fixed_charge }}" aria-label="Fixed charge" required>
+                <input type="number" step="0.01" min="0" name="estimated_total" value="{{ item.estimated_total }}" aria-label="Estimated total" required>
+              </form>
+            </td>
+            <td>{{ item.created_at }}</td>
+            <td><div class="manage-actions"><button class="manage-btn" type="submit" form="edit-{{ item.audit_id }}">Save</button>
+              <form method="POST" action="{{ url_for('admin_delete_energy_audit', audit_id=item.audit_id) }}" onsubmit="return confirm('Delete this energy audit? This cannot be undone.');"><button class="manage-btn delete-btn" type="submit">Delete</button></form></div></td>
+          </tr>
+          {% else %}<tr><td colspan="12">No energy audit records found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

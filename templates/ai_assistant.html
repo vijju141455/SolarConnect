@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant | SolarConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .chat-container {
+            max-width: 900px;
+            margin: 25px auto;
+            background: white;
+            border: 1px solid #e5e9e5;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 22px;
+            border-bottom: 1px solid #e5e9e5;
+        }
+
+        .chat-header h2 {
+            margin: 0 0 6px;
+            color: #263c30;
+        }
+
+        .chat-header p {
+            margin: 0;
+            color: #718078;
+        }
+
+        .chat-messages {
+            height: 430px;
+            overflow-y: auto;
+            padding: 22px;
+            background: #fafcf9;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .bot-message {
+            background: #edf4ed;
+            color: #263c30;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #315d43;
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 18px;
+            border-top: 1px solid #e5e9e5;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #dce3dc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input-area button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #315d43;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chat-input-area button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .chat-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 18px 18px;
+        }
+
+        .chat-suggestions button {
+            background: #f0f5ef;
+            border: 1px solid #dce7dc;
+            color: #315d43;
+            border-radius: 20px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        /* AI response formatting */
+        .bot-message p {
+            margin: 8px 0;
+        }
+
+        .bot-message h1,
+        .bot-message h2,
+        .bot-message h3 {
+            margin: 14px 0 8px;
+            color: #263c30;
+        }
+
+        .bot-message ul,
+        .bot-message ol {
+            padding-left: 24px;
+            margin: 8px 0;
+        }
+
+        .bot-message li {
+            margin-bottom: 6px;
+        }
+
+        .bot-message strong {
+            font-weight: 700;
+        }
+
+        .bot-message p:last-child {
+            margin-bottom: 0;
+        }
+
+        @media(max-width: 600px) {
+            .message {
+                max-width: 92%;
+            }
+
+            .chat-messages {
+                height: 400px;
+            }
+        }
+        .page-heading {
+    border-bottom: 3px solid #39865B;
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+}
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <h2>SolarConnect</h2>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="side-nav">
+            <a href="/" class="nav-item">▦ &nbsp; Overview</a>
+            <a href="/energy-audit" class="nav-item">⚡ &nbsp; Energy Audit</a>
+            <a href="/solar-planner" class="nav-item">☀ &nbsp; Solar Planner</a>
+            <a href="/community" class="nav-item">♧ &nbsp; Community</a>
+            <a href="/savings-tracker" class="nav-item">▤ &nbsp; Savings Tracker</a>
+            <a href="/solar-awareness" class="nav-item">📘 &nbsp; Solar Awareness</a>
+        </nav>
+
+        <p class="menu-label">ASSISTANCE</p>
+
+        <nav class="side-nav">
+            <a href="/ai-assistant" class="nav-item active">✧ &nbsp; AI Assistant</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="eco-card">
+                <h4>Go Green!</h4>
+                <p>Make smarter energy decisions for a sustainable future.</p>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <h2>AI Energy Assistant</h2>
+
+            <div class="topbar-right">
+                <span class="status">● System Online</span>
+                <div class="profile">VA</div>
+            </div>
+        </header>
+
+        <!-- CHATBOT -->
+        <div class="chat-container">
+
+            <div class="chat-header">
+                <h2>SolarConnect AI Assistant</h2>
+                <p>Your AI guide for rooftop solar energy and renewable solutions.</p>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    Hello! I'm your SolarConnect AI Assistant.
+
+                    Ask me about rooftop solar systems, solar generation,
+                    government subsidies, installation and energy savings.
+                </div>
+            </div>
+
+            <div class="chat-suggestions">
+                <button onclick="askQuestion('How does rooftop solar work?')">
+                    How does solar work?
+                </button>
+
+                <button onclick="askQuestion('Explain PM Surya Ghar subsidy.')">
+                    Solar subsidy
+                </button>
+
+                <button onclick="askQuestion('What is the ideal solar capacity for a house?')">
+                    Solar capacity
+                </button>
+            </div>
+
+            <div class="chat-input-area">
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Ask your solar-related question..."
+                    onkeydown="if(event.key === 'Enter') sendMessage()"
+                >
+
+                <button id="sendButton" onclick="sendMessage()">
+                    Send
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function addMessage(message, className) {
+        const messages = document.getElementById("chatMessages");
+
+        const div = document.createElement("div");
+        div.className = "message " + className;
+
+        if (className === "bot-message") {
+            div.innerHTML = DOMPurify.sanitize(marked.parse(message));
+        } else {
+            div.textContent = message;
+        }
+
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+
+        return div;
+    }
+
+    function askQuestion(question) {
+        document.getElementById("userInput").value = question;
+        sendMessage();
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById("userInput");
+        const button = document.getElementById("sendButton");
+
+        const message = input.value.trim();
+
+        if (!message || button.disabled) return;
+
+        addMessage(message, "user-message");
+
+        input.value = "";
+        button.disabled = true;
+        button.textContent = "Thinking...";
+
+        const loading = addMessage("Generating response...", "bot-message");
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+
+            loading.innerHTML = DOMPurify.sanitize(
+                marked.parse(data.reply || data.error || "Sorry, something went wrong.")
+            );
+
+        } catch (error) {
+            loading.textContent = "Unable to connect. Please try again.";
+        } finally {
+            button.disabled = false;
+            button.textContent = "Send";
+            input.focus();
+        }
+    }
+</script>
+
+</body>
+</html>

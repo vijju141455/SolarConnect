@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users | SolarConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .users-page{max-width:1200px;margin:40px auto;padding:0 22px;color:#24332b}
+    .users-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+    .users-top a,.user-action{display:inline-block;padding:9px 14px;border:0;border-radius:8px;background:#2f7654;color:white;text-decoration:none;cursor:pointer;font:inherit}
+    .users-alert{padding:12px 15px;border-radius:8px;background:#edf7ef;margin:12px 0}
+    .users-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e9e4;border-radius:12px}
+    .users-table{width:100%;border-collapse:collapse;min-width:760px}
+    .users-table th,.users-table td{padding:14px;text-align:left;border-bottom:1px solid #edf0ed;vertical-align:middle}
+    .users-table th{background:#f5f8f5}
+    .users-table input{width:100%;min-width:150px;padding:9px;border:1px solid #d6ded7;border-radius:7px}
+    .user-actions{display:flex;gap:8px;align-items:center}
+    .user-delete{background:#a83d3d}
+    .users-muted{color:#68766d}
+  </style>
+</head>
+<body>
+  <main class="users-page">
+    <div class="users-top">
+      <div>
+        <h1>Registered Users</h1>
+        <p class="users-muted">View and manage SolarConnect user accounts.</p>
+      </div>
+      <a href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+    </div>
+    {% if request.args.get('message') %}<div class="users-alert">{{ request.args.get('message') }}</div>{% endif %}
+    {% if request.args.get('error') %}<div class="users-alert">{{ request.args.get('error') }}</div>{% endif %}
+    <div class="users-table-wrap">
+      <table class="users-table">
+        <thead><tr><th>ID</th><th>Full name</th><th>Email</th><th>Registered</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.user_id }}</td>
+            <td colspan="2">
+              <form id="edit-{{ user.user_id }}" method="POST" action="{{ url_for('admin_edit_user', user_id=user.user_id) }}" class="user-actions">
+                <input name="full_name" value="{{ user.full_name }}" aria-label="Full name" required>
+                <input name="email" type="email" value="{{ user.email }}" aria-label="Email" required>
+              </form>
+            </td>
+            <td>{{ user.created_at }}</td>
+            <td>
+              <div class="user-actions">
+                <button class="user-action" type="submit" form="edit-{{ user.user_id }}">Save</button>
+                <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.user_id) }}" onsubmit="return confirm('Delete this user and all associated records? This cannot be undone.');">
+                  <button class="user-action user-delete" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No registered users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
